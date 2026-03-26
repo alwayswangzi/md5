@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MD5 计算器</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #1e1e2e;
+      --accent: #00ffc8;
+      --accent2: #7c3aed;
+      --text: #e2e8f0;
+      --muted: #4a5568;
+      --mono: 'JetBrains Mono', 'Fira Mono', 'Consolas', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.2rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,200,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,200,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .orb { position: fixed; border-radius: 50%; pointer-events: none; }
+    .orb1 { width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,.12) 0%,transparent 70%);top:-180px;right:-180px; }
+    .orb2 { width:400px;height:400px;background:radial-gradient(circle,rgba(0,255,200,.07) 0%,transparent 70%);bottom:-150px;left:-150px; }
+
+    .card { width:100%; max-width:660px; position:relative; z-index:1; }
+
+    header { margin-bottom: 2.2rem; }
+
+    .eyebrow {
+      font-size: 0.62rem; color: var(--accent);
+      letter-spacing: 0.25em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+    .eyebrow::before { content:''; width:18px; height:1px; background:var(--accent); }
+
+    h1 {
+      font-size: clamp(2.4rem, 7vw, 3.6rem);
+      font-weight: 800; line-height: 1;
+      background: linear-gradient(130deg, #fff 40%, var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .hint { font-size: 0.68rem; color: var(--muted); margin-top: 0.55rem; }
+    .hint code {
+      color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); padding: 0.1em 0.4em;
+      border-radius: 3px; font-family: var(--mono);
+    }
+
+    .field { margin-bottom: 1.5rem; }
+    .field-label {
+      display: block; font-size: 0.62rem; color: var(--muted);
+      letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.45rem;
+    }
+    .input-wrap { position: relative; }
+
+    textarea {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-family: var(--mono);
+      font-size: 0.9rem; line-height: 1.7; padding: 0.9rem 1.1rem 2rem;
+      resize: vertical; min-height: 90px; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea::placeholder { color: var(--muted); }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,255,200,0.07); }
+
+    .char-count { position:absolute; bottom:0.55rem; right:0.85rem; font-size:0.58rem; color:var(--muted); }
+
+    .divider { height:1px; background:var(--border); margin:1.6rem 0; }
+
+    .section-title {
+      font-size: 0.62rem; color: var(--muted);
+      letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.9rem;
+    }
+
+    .results { display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .result-row {
+      display: grid; grid-template-columns: 1fr auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden; transition: border-color 0.2s;
+    }
+    .result-row.has-value { border-color: rgba(0,255,200,0.15); }
+    .result-row.primary { border-color: rgba(0,255,200,0.25); }
+
+    .result-inner {
+      display: flex; flex-direction: column;
+      padding: 0.75rem 1rem 0.75rem 1.2rem;
+      position: relative; overflow: hidden;
+    }
+    .result-inner::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: transparent; transition: background 0.2s;
+    }
+    .result-row.has-value .result-inner::before,
+    .result-row.primary .result-inner::before {
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+    }
+
+    .row-meta { font-size: 0.6rem; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+    .result-row.primary .row-meta { color: var(--accent); opacity: 0.7; }
+
+    .row-value { font-size: 0.88rem; color: var(--text); word-break: break-all; letter-spacing: 0.05em; }
+    .result-row.primary .row-value { color: var(--accent); font-size: 0.82rem; }
+    .row-value.empty { color: var(--muted); font-style: italic; font-size: 0.78rem; letter-spacing: 0; }
+
+    .copy-btn {
+      background: transparent; border: none; border-left: 1px solid var(--border);
+      color: var(--muted); cursor: pointer; padding: 0 1rem;
+      font-family: var(--mono); font-size: 0.65rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0.25rem; min-width: 52px; transition: all 0.15s; white-space: nowrap;
+    }
+    .copy-btn:hover { color: var(--accent); background: rgba(0,255,200,0.04); border-left-color: rgba(0,255,200,0.2); }
+    .copy-btn.ok { color: var(--accent); background: rgba(0,255,200,0.07); border-left-color: rgba(0,255,200,0.2); }
+    .copy-btn:disabled { opacity: 0.3; cursor: default; }
+
+    footer { margin-top: 2rem; font-size: 0.58rem; color: var(--muted); text-align: center; line-height: 1.8; }
+  </style>
+</head>
+<body>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="card">
+    <header>
+      <div class="eyebrow">MD5 Checksum Tool</div>
+      <!-- <h1>MD5</h1> -->
+    </header>
+
+    <div class="field">
+      <label class="field-label">输入</label>
+      <div class="input-wrap">
+        <textarea id="inp" placeholder="输入原始字符串…" spellcheck="false" autofocus></textarea>
+        <span class="char-count" id="cnt">0 字符</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title">输出</div>
+
+    <div class="results">
+
+      <div class="result-row primary" id="row-md5">
+        <div class="result-inner">
+          <div class="row-meta">32位 · 原始小写字符</div>
+          <div class="row-value empty" id="val-md5">等待输入…</div>
+        </div>
+        <button class="copy-btn" id="btn-md5" onclick="doCopy('md5')" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制
+        </button>
+      </div>
+
+      <div class="result-row" id="row-lc8">
+        <div class="result-inner">
+          <div class="row-meta">8位 · 取前8字符</div>
+          <div class="row-value empty" id="val-lc8">—</div>
+        </div>
+        <button class="copy-btn" id="btn-lc8" onclick="doCopy('lc8')" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制
+        </button>
+      </div>
+
+      <div class="result-row" id="row-at9">
+        <div class="result-inner">
+          <div class="row-meta">9位 · 取前8字符首位加 @</div>
+          <div class="row-value empty" id="val-at9">—</div>
+        </div>
+        <button class="copy-btn" id="btn-at9" onclick="doCopy('at9')" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制
+        </button>
+      </div>
+
+      <div class="result-row" id="row-num6">
+        <div class="result-inner">
+          <div class="row-meta">6位 · 取前6个数字字符</div>
+          <div class="row-value empty" id="val-num6">—</div>
+        </div>
+        <button class="copy-btn" id="btn-num6" onclick="doCopy('num6')" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制
+        </button>
+      </div>
+
+    </div>
+
+    <footer>
+    </footer>
+  </div>
+
+  <script>
+  // ── MD5 (RFC 1321) ──────────────────────────────────────────────────────────
+  function md5(str) {
+    function safeAdd(x,y){const l=(x&0xffff)+(y&0xffff);return(((x>>16)+(y>>16)+(l>>16))<<16)|(l&0xffff);}
+    function rotL(n,c){return(n<<c)|(n>>>(32-c));}
+    function F(b,c,d){return(b&c)|(~b&d);}
+    function G(b,c,d){return(b&d)|(c&~d);}
+    function H(b,c,d){return b^c^d;}
+    function I(b,c,d){return c^(b|~d);}
+    function pass(fn,a,b,c,d,x,s,t){return safeAdd(rotL(safeAdd(safeAdd(a,fn(b,c,d)),safeAdd(x,t)),s),b);}
+    const bytes=unescape(encodeURIComponent(str)),n=bytes.length,w=[];
+    for(let i=0;i<n;i++)w[i>>2]|=bytes.charCodeAt(i)<<((i%4)*8);
+    w[n>>2]|=0x80<<((n%4)*8);
+    w[(((n+8)>>6)<<4)+14]=n*8;
+    let a=0x67452301,b=0xefcdab89,c=0x98badcfe,d=0x10325476;
+    const T=[
+      0xd76aa478,0xe8c7b756,0x242070db,0xc1bdceee,0xf57c0faf,0x4787c62a,0xa8304613,0xfd469501,
+      0x698098d8,0x8b44f7af,0xffff5bb1,0x895cd7be,0x6b901122,0xfd987193,0xa679438e,0x49b40821,
+      0xf61e2562,0xc040b340,0x265e5a51,0xe9b6c7aa,0xd62f105d,0x02441453,0xd8a1e681,0xe7d3fbc8,
+      0x21e1cde6,0xc33707d6,0xf4d50d87,0x455a14ed,0xa9e3e905,0xfcefa3f8,0x676f02d9,0x8d2a4c8a,
+      0xfffa3942,0x8771f681,0x6d9d6122,0xfde5380c,0xa4beea44,0x4bdecfa9,0xf6bb4b60,0xbebfbc70,
+      0x289b7ec6,0xeaa127fa,0xd4ef3085,0x04881d05,0xd9d4d039,0xe6db99e5,0x1fa27cf8,0xc4ac5665,
+      0xf4292244,0x432aff97,0xab9423a7,0xfc93a039,0x655b59c3,0x8f0ccc92,0xffeff47d,0x85845dd1,
+      0x6fa87e4f,0xfe2ce6e0,0xa3014314,0x4e0811a1,0xf7537e82,0xbd3af235,0x2ad7d2bb,0xeb86d391
+    ];
+    const R1=[7,12,17,22],R2=[5,9,14,20],R3=[4,11,16,23],R4=[6,10,15,21];
+    for(let i=0;i<w.length;i+=16){
+      const[oa,ob,oc,od]=[a,b,c,d],s=w.slice(i,i+16);
+      for(let j=0;j<16;j++){[a,b,c,d]=[d,pass(F,a,b,c,d,s[j],R1[j%4],T[j]),b,c];}
+      for(let j=0;j<16;j++){[a,b,c,d]=[d,pass(G,a,b,c,d,s[(5*j+1)%16],R2[j%4],T[j+16]),b,c];}
+      for(let j=0;j<16;j++){[a,b,c,d]=[d,pass(H,a,b,c,d,s[(3*j+5)%16],R3[j%4],T[j+32]),b,c];}
+      for(let j=0;j<16;j++){[a,b,c,d]=[d,pass(I,a,b,c,d,s[(7*j)%16],R4[j%4],T[j+48]),b,c];}
+      a=safeAdd(a,oa);b=safeAdd(b,ob);c=safeAdd(c,oc);d=safeAdd(d,od);
+    }
+    return[a,b,c,d].map(v=>[0,8,16,24].map(s=>((v>>s)&0xff).toString(16).padStart(2,'0')).join('')).join('');
+  }
+  // ────────────────────────────────────────────────────────────────────────────
+
+  const values = { md5:'', lc8:'', at9:'', num6:'' };
+
+  document.getElementById('inp').addEventListener('input', function () {
+    const text = this.value;
+    document.getElementById('cnt').textContent = `${text.length} 字符`;
+
+    if (!text) {
+      Object.keys(values).forEach(k => values[k] = '');
+    } else {
+      const hash  = md5(text);
+      const lc8   = hash.slice(0, 8);
+      values.md5  = hash;
+      values.lc8  = lc8;
+      values.at9  = '@' + lc8;
+      values.num6 = (hash.replace(/[^0-9]/g, '') + '000000').slice(0, 6);
+    }
+    render();
+  });
+
+  function render() {
+    ['md5','lc8','at9','num6'].forEach(k => {
+      const v    = values[k];
+      const valEl = document.getElementById('val-' + k);
+      const btnEl = document.getElementById('btn-' + k);
+      const rowEl = document.getElementById('row-' + k);
+      if (v) {
+        valEl.textContent = v;
+        valEl.className   = 'row-value';
+        btnEl.disabled    = false;
+        rowEl.classList.add('has-value');
+      } else {
+        valEl.textContent = k === 'md5' ? '等待输入…' : '—';
+        valEl.className   = 'row-value empty';
+        btnEl.disabled    = true;
+        rowEl.classList.remove('has-value');
+      }
+    });
+  }
+
+  const COPY_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const CHECK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  async function doCopy(key) {
+    const v = values[key];
+    if (!v) return;
+    await navigator.clipboard.writeText(v);
+    const btn = document.getElementById('btn-' + key);
+    btn.innerHTML = CHECK_SVG + '已复制';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.innerHTML = COPY_SVG + '复制'; btn.classList.remove('ok'); }, 1800);
+  }
+  </script>
+</body>
+</html>
