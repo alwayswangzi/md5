@@ -8,174 +8,365 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #0a0a0f;
-      --surface: #12121a;
-      --border: #1e1e2e;
-      --accent: #00ffc8;
-      --accent2: #7c3aed;
-      --text: #e2e8f0;
-      --muted: #4a5568;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #d8e0ea;
+      --border-strong: #b9c6d6;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --text: #172033;
+      --muted: #667085;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
       --mono: 'JetBrains Mono', 'Fira Mono', 'Consolas', monospace;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: var(--mono);
+      font-family: var(--sans);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2rem 1.2rem;
-      position: relative;
+      padding: 2.5rem 1.2rem;
       overflow-x: hidden;
     }
 
-    body::before {
-      content: '';
-      position: fixed; inset: 0;
-      background-image:
-        linear-gradient(rgba(0,255,200,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,255,200,0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
-      pointer-events: none;
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 2rem;
     }
 
-    .orb { position: fixed; border-radius: 50%; pointer-events: none; }
-    .orb1 { width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,.12) 0%,transparent 70%);top:-180px;right:-180px; }
-    .orb2 { width:400px;height:400px;background:radial-gradient(circle,rgba(0,255,200,.07) 0%,transparent 70%);bottom:-150px;left:-150px; }
-
-    .card { width:100%; max-width:660px; position:relative; z-index:1; }
-
-    header { margin-bottom: 2.2rem; }
-
-    .eyebrow {
-      font-size: 0.62rem; color: var(--accent);
-      letter-spacing: 0.25em; text-transform: uppercase;
-      display: flex; align-items: center; gap: 0.6rem;
-      margin-bottom: 0.6rem;
-    }
-    .eyebrow::before { content:''; width:18px; height:1px; background:var(--accent); }
+    header { margin-bottom: 1.8rem; }
 
     h1 {
-      font-size: clamp(2.4rem, 7vw, 3.6rem);
-      font-weight: 800; line-height: 1;
-      background: linear-gradient(130deg, #fff 40%, var(--accent));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      color: var(--text);
+      font-size: clamp(1.7rem, 4vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0;
     }
 
-    .hint { font-size: 0.68rem; color: var(--muted); margin-top: 0.55rem; }
-    .hint code {
-      color: var(--text); background: var(--surface);
-      border: 1px solid var(--border); padding: 0.1em 0.4em;
-      border-radius: 3px; font-family: var(--mono);
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin-top: 0.45rem;
     }
 
     .field { margin-bottom: 1.5rem; }
     .field-label {
-      display: block; font-size: 0.62rem; color: var(--muted);
-      letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.45rem;
+      display: block;
+      color: #344054;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.55rem;
+    }
+    .field > .field-label,
+    .section-title {
+      font-size: 1.15rem;
     }
     .input-wrap { position: relative; }
 
-    textarea {
-      width: 100%; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 8px; color: var(--text); font-family: var(--mono);
-      font-size: 0.9rem; line-height: 1.7; padding: 0.9rem 1.1rem 2rem;
-      resize: vertical; min-height: 90px; outline: none;
+    input[type="text"] {
+      width: 100%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      height: 44px;
+      line-height: 1.4;
+      padding: 0 4.7rem 0 1rem;
+      outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    textarea::placeholder { color: var(--muted); }
-    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,255,200,0.07); }
+    input[type="text"]::placeholder { color: #98a2b3; }
+    input[type="text"]:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
 
-    .char-count { position:absolute; bottom:0.55rem; right:0.85rem; font-size:0.58rem; color:var(--muted); }
+    .char-count {
+      position: absolute;
+      top: 50%;
+      right: 0.85rem;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1;
+      transform: translateY(-50%);
+    }
 
-    .divider { height:1px; background:var(--border); margin:1.6rem 0; }
+    .divider { height: 1px; background: var(--border); margin: 1.6rem 0; }
 
     .section-title {
-      font-size: 0.62rem; color: var(--muted);
-      letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.9rem;
+      color: #344054;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
     }
 
-    .results { display: flex; flex-direction: column; gap: 0.6rem; }
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .output-header .section-title { margin-bottom: 0; }
+
+    .select-field {
+      display: flex;
+      align-items: center;
+      flex-direction: row;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .select-field .field-label {
+      margin-bottom: 0;
+      white-space: nowrap;
+    }
+
+    select {
+      width: auto;
+      min-width: 58px;
+      min-height: 34px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      padding: 0 0.55rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .hash-preview {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      min-width: 0;
+    }
+
+    .hash-label {
+      color: var(--muted);
+      flex: 0 0 auto;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .hash-value {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .hash-value.empty {
+      color: #98a2b3;
+      font-family: var(--sans);
+      font-style: italic;
+    }
+
+    .results { display: flex; flex-direction: column; gap: 0.7rem; }
 
     .result-row {
-      display: grid; grid-template-columns: 1fr auto;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 8px; overflow: hidden; transition: border-color 0.2s;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color 0.2s, background-color 0.2s;
     }
-    .result-row.has-value { border-color: rgba(0,255,200,0.15); }
-    .result-row.primary { border-color: rgba(0,255,200,0.25); }
+    .result-row.has-value { border-color: var(--border-strong); }
+    .result-row.primary { border-color: rgba(37, 99, 235, 0.32); }
 
     .result-inner {
-      display: flex; flex-direction: column;
-      padding: 0.75rem 1rem 0.75rem 1.2rem;
-      position: relative; overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 0.85rem 1rem 0.85rem 1.1rem;
+      position: relative;
+      overflow: hidden;
     }
     .result-inner::before {
-      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-      background: transparent; transition: background 0.2s;
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: transparent;
+      transition: background 0.2s;
     }
     .result-row.has-value .result-inner::before,
     .result-row.primary .result-inner::before {
-      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      background: var(--accent);
     }
 
-    .row-meta { font-size: 0.6rem; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 0.3rem; }
-    .result-row.primary .row-meta { color: var(--accent); opacity: 0.7; }
+    .row-meta {
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.35;
+      margin-bottom: 0.35rem;
+    }
+    .result-row.primary .row-meta { color: var(--accent); }
 
-    .row-value { font-size: 0.88rem; color: var(--text); word-break: break-all; letter-spacing: 0.05em; }
-    .result-row.primary .row-value { color: var(--accent); font-size: 0.82rem; }
-    .row-value.empty { color: var(--muted); font-style: italic; font-size: 0.78rem; letter-spacing: 0; }
+    .row-value {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .result-row.primary .row-value { color: #1d4ed8; }
+    .row-value.empty {
+      color: #98a2b3;
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-style: italic;
+    }
 
     .copy-btn {
-      background: transparent; border: none; border-left: 1px solid var(--border);
-      color: var(--muted); cursor: pointer; padding: 0 1rem;
-      font-family: var(--mono); font-size: 0.65rem;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 0.25rem; min-width: 52px; transition: all 0.15s; white-space: nowrap;
+      background: var(--surface);
+      border: none;
+      border-left: 1px solid var(--border);
+      color: #475467;
+      cursor: pointer;
+      padding: 0 1rem;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      min-width: 64px;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      white-space: nowrap;
     }
-    .copy-btn:hover { color: var(--accent); background: rgba(0,255,200,0.04); border-left-color: rgba(0,255,200,0.2); }
-    .copy-btn.ok { color: var(--accent); background: rgba(0,255,200,0.07); border-left-color: rgba(0,255,200,0.2); }
-    .copy-btn:disabled { opacity: 0.3; cursor: default; }
+    .copy-btn:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: rgba(37, 99, 235, 0.22);
+    }
+    .copy-btn:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.18);
+      outline-offset: -3px;
+    }
+    .copy-btn.ok {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: rgba(37, 99, 235, 0.22);
+    }
+    .copy-btn:disabled {
+      color: #98a2b3;
+      cursor: default;
+      background: #f9fafb;
+    }
+    .copy-btn:disabled:hover {
+      color: #98a2b3;
+      background: #f9fafb;
+      border-left-color: var(--border);
+    }
 
     footer { margin-top: 2rem; font-size: 0.58rem; color: var(--muted); text-align: center; line-height: 1.8; }
+
+    @media (max-width: 560px) {
+      body { align-items: stretch; padding: 1rem; }
+
+      .card {
+        border-radius: 10px;
+        padding: 1.25rem;
+      }
+
+      .result-row {
+        grid-template-columns: 1fr;
+      }
+
+      .copy-btn {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        min-height: 44px;
+        flex-direction: row;
+      }
+
+      .output-header {
+        align-items: center;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+      }
+
+      .hash-preview {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="orb orb1"></div>
-  <div class="orb orb2"></div>
-
   <div class="card">
     <header>
-      <div class="eyebrow">MD5 Checksum Tool</div>
-      <!-- <h1>MD5</h1> -->
+      <h1>MD5 计算器</h1>
+      <p class="subtitle">输入文本后即时生成常用 MD5 摘要格式。</p>
     </header>
 
     <div class="field">
       <label class="field-label">输入</label>
       <div class="input-wrap">
-        <textarea id="inp" placeholder="输入原始字符串…" spellcheck="false" autofocus></textarea>
+        <input id="inp" type="text" placeholder="输入原始字符串…" spellcheck="false" autofocus />
         <span class="char-count" id="cnt">0 字符</span>
       </div>
     </div>
 
     <div class="divider"></div>
-    <div class="section-title">输出</div>
+    <div class="output-header">
+      <div class="section-title">输出</div>
+      <div class="select-field">
+        <label class="field-label" for="special-char">特殊字符选择</label>
+        <select id="special-char">
+          <option value="@" selected>@</option>
+          <option value="#">#</option>
+          <option value="$">$</option>
+          <option value="%">%</option>
+          <option value="&">&amp;</option>
+          <option value="*">*</option>
+          <option value="!">!</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hash-preview">
+      <span class="hash-label">32位原始 hash</span>
+      <code class="hash-value empty" id="val-md5">等待输入…</code>
+    </div>
 
     <div class="results">
-
-      <div class="result-row primary" id="row-md5">
-        <div class="result-inner">
-          <div class="row-meta">32位 · 原始小写字符</div>
-          <div class="row-value empty" id="val-md5">等待输入…</div>
-        </div>
-        <button class="copy-btn" id="btn-md5" onclick="doCopy('md5')" disabled>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          复制
-        </button>
-      </div>
-
       <div class="result-row" id="row-lc8">
         <div class="result-inner">
           <div class="row-meta">8位 · 取前8字符</div>
@@ -187,23 +378,23 @@
         </button>
       </div>
 
-      <div class="result-row" id="row-at9">
+      <div class="result-row" id="row-at8">
         <div class="result-inner">
-          <div class="row-meta">9位 · 取前8字符首位加 @</div>
-          <div class="row-value empty" id="val-at9">—</div>
+          <div class="row-meta" id="meta-at8">8位 · 首位加特殊字符@，取前7字符</div>
+          <div class="row-value empty" id="val-at8">—</div>
         </div>
-        <button class="copy-btn" id="btn-at9" onclick="doCopy('at9')" disabled>
+        <button class="copy-btn" id="btn-at8" onclick="doCopy('at8')" disabled>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           复制
         </button>
       </div>
 
-      <div class="result-row" id="row-num6">
+      <div class="result-row" id="row-at8uc">
         <div class="result-inner">
-          <div class="row-meta">6位 · 取前6个数字字符</div>
-          <div class="row-value empty" id="val-num6">—</div>
+          <div class="row-meta" id="meta-at8uc">8位 · 首位加特殊字符@，取前7字符，且首个字母大写</div>
+          <div class="row-value empty" id="val-at8uc">—</div>
         </div>
-        <button class="copy-btn" id="btn-num6" onclick="doCopy('num6')" disabled>
+        <button class="copy-btn" id="btn-at8uc" onclick="doCopy('at8uc')" disabled>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           复制
         </button>
@@ -253,10 +444,12 @@
   }
   // ────────────────────────────────────────────────────────────────────────────
 
-  const values = { md5:'', lc8:'', at9:'', num6:'' };
+  const values = { md5:'', lc8:'', at8:'', at8uc:'' };
 
-  document.getElementById('inp').addEventListener('input', function () {
-    const text = this.value;
+  const inputEl = document.getElementById('inp');
+  const specialCharEl = document.getElementById('special-char');
+
+  function updateValues(text) {
     document.getElementById('cnt').textContent = `${text.length} 字符`;
 
     if (!text) {
@@ -264,16 +457,33 @@
     } else {
       const hash  = md5(text);
       const lc8   = hash.slice(0, 8);
+      const specialChar = specialCharEl.value || '@';
       values.md5  = hash;
       values.lc8  = lc8;
-      values.at9  = '@' + lc8;
-      values.num6 = (hash.replace(/[^0-9]/g, '') + '000000').slice(0, 6);
+      values.at8 = specialChar + lc8.slice(0, 7);
+      values.at8uc = specialChar + lc8.slice(0, 7).replace(/[a-f]/, ch => ch.toUpperCase());
     }
     render();
+  }
+
+  inputEl.addEventListener('input', function () {
+    updateValues(this.value);
+  });
+
+  specialCharEl.addEventListener('change', function () {
+    updateValues(inputEl.value);
   });
 
   function render() {
-    ['md5','lc8','at9','num6'].forEach(k => {
+    const md5El = document.getElementById('val-md5');
+    const specialChar = specialCharEl.value || '@';
+    document.getElementById('meta-at8').textContent = `8位 · 首位加特殊字符${specialChar}，取前7字符`;
+    document.getElementById('meta-at8uc').textContent = `8位 · 首位加特殊字符${specialChar}，取前7字符，且首个字母大写`;
+
+    md5El.textContent = values.md5 || '等待输入…';
+    md5El.className = values.md5 ? 'hash-value' : 'hash-value empty';
+
+    ['lc8','at8','at8uc'].forEach(k => {
       const v    = values[k];
       const valEl = document.getElementById('val-' + k);
       const btnEl = document.getElementById('btn-' + k);
